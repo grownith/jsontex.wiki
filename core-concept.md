@@ -1,5 +1,12 @@
 jsontex philosophy is that; you want output in json format, so you should be able to write what you want as json expression
 
+##### Table of Contents
+* [jsontex is superset of json](#jsontex-is-superset-of-json)
+* [jsontex is functional](#jsontex-is-functional)
+* [jsontex reuse familiar operator](#jsontex-reuse-familiar-operator)
+* [jsontex query json](#jsontex-query-json)
+
+
 ## jsontex is superset of json
 
 All of json syntax is baseline of jsontex and is also jsontex expression itself
@@ -10,14 +17,14 @@ This below is valid jsontex expresion
 { "fieldName" : 0.14285714 }
 ```
 
-This below is also valid jsontex expresion
+Yes, just a json can be expression. This below is also valid jsontex expresion
 
 ```js
 // valid jsontex, and yes, jsontex include // comment, but will not be output on the result
 { "fieldName" : 1 / 7 }
 ```
 
-And will be evaluated as
+And will be evaluated into
 
 ```json
 { "fieldName" : 0.14285714285714285 }
@@ -39,7 +46,7 @@ jsontex use 64bit IEEE-754 as number. Which is compatible number type of both C#
 
 ## jsontex is functional
 
-jsontex accept one json input into variable `$` and can pipe expression with `|>`
+jsontex accept one json input into variable `$` and can pipe expressions with `|>`
 
 > `|>` is placeholder operator as of now. Maybe changed to `|` or more suitable syntax in actual version, still in consideration
 
@@ -50,25 +57,27 @@ Whenever you have input and send it to jsontex expression from API, it would act
 ```js
 new JSONTex(expression).Evaluate(input);
 // is equally the same as
-new JSONTex(input + "|>" + expression).Evaluate();
+new JSONTex(input + "|>" + expression).Evaluate(null);
 ```
 
-Another most important token is always obvious. The `$` that stand for input variable. And whenever you try to evaluate plain jsontex, it would be evaluated as if you input null. And `$` will be null
+Another most important token is always obvious. The `$` that stand for input variable. And whenever you try to evaluate plain jsontex, it would be evaluated as if you input `null`. And `$` will be null
 
 ```js
 [$,true,false,null]
 // output : [null,true,false,null]
-null |> [$,true,false,null]
-// output : [null,true,false,null]
-0 |> [$,true,false,null]
-// output : [0,true,false,null]
 ```
 
-| input\expr | `$` | `[$]` | `{ "output" : $ }` | `$ + 1` | `$ * 2` | `$ / 10` | `$ + " ea"` |
-|---|---|---|---|---|---|---|---|
-|`null`|`null`|`[null]`|`{ "output" : null }`|`null`|`null`|`null`|" ea"|
-|`0.5`|`0.5`|`[0.5]`|`{ "output" : 0.5 }`|`1.5`|`1`|`0.05`|`0.5 ea`|
-|`"text"`|`"text"`|`["text"]`|`{ "output" : "text" }`|`"text1"`|`null`|`null`|`text ea`|
+| input\expr | `$ + 1` | `$ * 2` | `$ / 10` | `$ + " ea"` |
+|---|---|---|---|---|
+|`null`|`null`|`null`|`null`|" ea"|
+|`0.5`|`1.5`|`1`|`0.05`|`0.5 ea`|
+|`"text"`|`"text1"`|`null`|`null`|`text ea`|
+
+| input\expr | `$` | `[$]` | `{ "output" : $ }` | `[$,true,false,null]` |
+|---|---|---|---|---|
+|`null`|`null`|`[null]`|`{ "output" : null }`| `[null,true,false,null]` |
+|`0.5`|`0.5`|`[0.5]`|`{ "output" : 0.5 }`| `[0.5,true,false,null]` |
+|`"text"`|`"text"`|`["text"]`|`{ "output" : "text" }`| `["text",true,false,null]` |
 
 While pipe is just another binary operator. So we could chain multiple jsontex expression with piping operator freely
 
@@ -87,13 +96,9 @@ The above example is the same as
 // output : 2
 ```
 
-`|>` is left-to-right operator and will evaluate result into json
+## jsontex reuse familiar operator
 
-## jsontex operation based on boolean and algebraic operator
-
-As the example so far. jsontex main purpose is to evaluate mathematical operation
-
-We try to support almost all common operator in programming language
+As the example so far. jsontex main purpose is to evaluate mathematical operation with familiar boolean and algebraic operator. We try to support almost all common operator in programming language
 
 > still in consideration of bitwise operator
 
@@ -104,27 +109,67 @@ We try to support almost all common operator in programming language
 |`*`|`5*6`|`30`|
 |`/`|`8/32`|`0.25`|
 |`%`|`13%5`<br>`122.5%1`|`3`<br>`0.5`|
-|`^`<br> or maybe `**`|`2^3`<br>`2^0.5`|`8`<br>`1.4142135623730951`|
+|`**`|`2**3`<br>`2**0.5`|`8`<br>`1.4142135623730951`|
+
+`0 / 0` will be evaluated to `null`
+
+Still in the process of consider support `infinity` for `1 / 0` but could be use `double.MaxValue` instead
 
 |boolean operator|example|result|
 |---|---|---|
 |`!`|`!false`<br>`!true`|`true`<br>`false`|
-|`&&`|`true && false`|`false`|
-|`\|\|`|`true \|\| false`|`true`|
+|`&`|`true & false`|`false`|
+|`\|`|`true \| false`|`true`|
 |`^`<br> exclusive or|`true ^ true`<br>`true ^ false`<br>`false ^ false`|`false`<br>`true`<br>`false`|
 |`?:`|`false ? 1 : 0`<br>`true ? 1 : 0`|`0`<br>`1`|
 
 comparison operator for equality (`==` | `!=`) will compare for deep equality
 
-comparison operator for inequality (`<=` | `<` | `>=` | `>`) will be based on [[json collation specification for couchdb|https://docs.couchdb.org/en/stable/ddocs/views/collation.html#collation-specification]] with some modification (still in consideration)
+relational operator (`<=` | `<` | `>=` | `>`) will be based on [[json collation specification for couchdb|https://docs.couchdb.org/en/stable/ddocs/views/collation.html#collation-specification]] with some modification (still in consideration)
+
+Operator precedence is almost identical to C family. Most binary operator in the same precedence will be evaluate left to right
+1. parentheses `()`
+   1. jsontex support parentheses to force order of operation to evaluate leftmost innermost expression first
+2. unary `-` `+` `!` operator
+3. binary `**` pow operator
+4. Multiplicative `*` `/` `%` operator
+5. Additive `+` `-` operator
+6. Relational `<` `<=` `>` `>=` operator
+7. Equality `==` `!=` operator
+3. Logical `&` AND operator
+3. Logical `^` XOR operator
+3. Logical `|` OR operator
+8. Propagational `&&` operator
+9. Propagational `||` operator
+9. Propagational `??` operator
+10. Logical Ternary ` ? : `
+
+For compatibility with javascript. jsontex double boolean operator will be used for value propagation.
+- chain of `&&` will return first falsy value, or the last value
+- chain of `||` will return first truthy value, or the last value
+- `??` was borrowed from C#. will return first value that is not `null`
+
+However jsontex falsy value is not exactly the same as javascript
+
+||jsontex|javascript|
+|---|---|---|
+| `null` | `false` | `false` |
+| `false` | `false` | `false` |
+| `0` | `true` | `false` |
+| `""` // empty string | `false` | `false` |
+| `[]` // empty array | `false` | `true` |
+| `{}` // empty object | `false` | `true` |
+
+So `0 && {}` will return `{}` while `0 || {}` will return `0`
+
+while single `&` `|` and `^` as exactly boolean operator. Which means any combination of binary input between boolean and other type will result in `null`
 
 Some operator is polymorphic, which means it could be used for multiple purpose base on type of input on the left value and right value. But not always, any unsupported combination result in `null`. Any operation on `null` is almost always return `null`
 
 |`+` : concatenation|description|sample|
 |---|---|---|
-|`string` `+` `primitive`<br>`primitive` `+` `string`|any primitive that try to operate with string<br>will be converted to string and concatenated|`"Hello " + 1`<br>//`"Hello 1"`|
-|`array` `+` `collection`<br>`collection` `+` `array`| object will be converted to array by value<br>and concatenate as array | `[1,2,"3"] + [4,5,"6"]`<br>// `[1,2,"3",4,5,"6"]`<br> `[1,2,"3"] + {"f":4,"b":"5"}`<br>// `[1,2,"3",4,"5"]` |
-|`object` `+` `object`| Union operation? <br> still in consideration | |
+|`string` `+` `primitive`<br>`primitive` `+` `string`|any primitive<br>that try to operate with string<br>will be converted to string<br>then concatenated|`"Hello " + 1`<br>//`"Hello 1"`|
+|`collection` `+` `collection`| object will be converted to array by value<br>and concatenate as array | `[1,2,"3"] + [4,5,"6"]`<br>// `[1,2,"3",4,5,"6"]`<br> `[1,2,"3"] + {"f":4,"b":"5"}`<br>// `[1,2,"3",4,"5"]` |
 
 |`-` : subtraction|description|sample|
 |---|---|---|
@@ -139,21 +184,30 @@ Some operator is polymorphic, which means it could be used for multiple purpose 
 |---|---|---|
 |`collection` `/` `collection`| array of convolution of each member by value<br>left side will be on array index 0<br>right side is index 1<br> filling `null` on unmatch | `[1,"2",3] / {"f":4,"b":"5"}`<br>//`[ [1,4],["2","5"],[3,null] ]`|
 
-|`&&` : intersect |description|sample|
+|`&` : intersect |description|sample|
 |---|---|---|
-|`array` `&&` `collection`| intersect set by value | `[1,"2",3] && {"s":0,"f":1,"b":"2"}`<br>//`[ 1,"2" ]`|
-|`object` `&&` `object`| union object by key. value will become array<br>left side will be on array index 0<br>right side is index 1<br>remove all unmatch | `{"s":0,"f":1} && {"f":0,"b":"1"}`<br>//`{ "f": [1,0] }`|
+|`array` `&` `collection`| intersect set by value | `[1,"2",3] & {"s":0,"f":1,"b":"2"}`<br>//`[ 1,"2" ]`|
+|`object` `&` `object`| intersect object by key. value will become array<br>left side will be on array index 0<br>right side is index 1<br>remove all unmatch | `{"s":0,"f":1} & {"f":0,"b":"1"}`<br>//`{ "f": [1,0] }`|
 
-|`\|\|` : union |description|sample|
+|`\|` : union |description|sample|
 |---|---|---|
-|`array` `\|\|` `collection`| union set by value | `[1,"2",3] \|\| {"s":0,"f":1,"b":"2"}`<br>//`[ 1,"2" ]`|
-|`object` `\|\|` `object`| union object by key. value will become array<br>left side will be on array index 0<br>right side is index 1<br>filling `null` for unmatch | `{"s":0,"f":1} \|\| {"f":0,"b":"1"}`<br>//``{"s":[0,null],"f":[1,0],"b":[null,"1"]}``|
+|`array` `\|` `collection`| union set by value | `[1,"2",3] \| {"s":0,"f":1,"b":"2"}`<br>//`[ 1,"2" ]`|
+|`object` `\|` `object`| union object by key. value will become array<br>left side will be on array index 0<br>right side is index 1<br>filling `null` for unmatch | `{"s":0,"f":1} \| {"f":0,"b":"1"}`<br>//``{"s":[0,null],"f":[1,0],"b":[null,"1"]}``|
 
 ## jsontex query json
 
 Another main purpose of jsontex is to query complex json object. Queried json mostly result as array, sometime object, and possibly be single object
 
-jsontex also support map/filter which also evaluate all operator and
+The simplest form is similar to `jsonpath` with some tweak
+
+|expression|input : `{ "foo" : { "bar" : 5 } }`|
+|---|---|
+|`$.foo.bar`|`5`|
+|`$.*.bar`|`[5]`|
+|`$.*.bar[0]`|`null` // while it seem unexpected,<br>`bar` is still evaluated as `5` not an array<br>so `bar[0]` is invalid|
+|`($.*.bar)[0]`|`5` // grouping evaluation with parentheses is possible |
+
+jsontex also support map/filter. `.*.` is mapping and `[?_expression_]` is filtering
 
 While jsontex iterate on array. jsontex will also assign special variable `@` with a value of iteration
 
