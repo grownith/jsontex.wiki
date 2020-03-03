@@ -67,17 +67,17 @@ Another most important token is always obvious. The `$` that stand for input var
 // output : [null,true,false,null]
 ```
 
-| input\expr | `$ + 1` | `$ * 2` | `$ / 10` | `$ + " ea"` |
-|---|---|---|---|---|
-|`null`|`null`|`null`|`null`|" ea"|
-|`0.5`|`1.5`|`1`|`0.05`|`0.5 ea`|
-|`"text"`|`"text1"`|`null`|`null`|`text ea`|
+| input\expr | `$` | `$ + 1` | `$ * 2` | `$ / 10` | `$ + " ea"` |
+|---|---|---|---|---|---|
+|`null`|`null`|`null`|`null`|`null`|" ea"|
+|`0.5`|`0.5`|`1.5`|`1`|`0.05`|`0.5 ea`|
+|`"text"`|"text"`|`"text1"`|`null`|`null`|`text ea`|
 
-| input\expr | `$` | `[$]` | `{ "output" : $ }` | `[$,true,false,null]` |
-|---|---|---|---|---|
-|`null`|`null`|`[null]`|`{ "output" : null }`| `[null,true,false,null]` |
-|`0.5`|`0.5`|`[0.5]`|`{ "output" : 0.5 }`| `[0.5,true,false,null]` |
-|`"text"`|`"text"`|`["text"]`|`{ "output" : "text" }`| `["text",true,false,null]` |
+| input\expr | `[$]` | `{ "output" : $ }` | `[$,true,false,null]` |
+|---|---|---|---|
+|`null`|`[null]`|`{ "output" : null }`| `[null,true,false,null]` |
+|`0.5`|`[0.5]`|`{ "output" : 0.5 }`| `[0.5,true,false,null]` |
+|`"text"`|`["text"]`|`{ "output" : "text" }`| `["text",true,false,null]` |
 
 While pipe is just another binary operator. So we could chain multiple jsontex expression with piping operator freely
 
@@ -128,21 +128,24 @@ comparison operator for equality (`==` | `!=`) will compare for deep equality
 relational operator (`<=` | `<` | `>=` | `>`) will be based on [[json collation specification for couchdb|https://docs.couchdb.org/en/stable/ddocs/views/collation.html#collation-specification]] with some modification (still in consideration)
 
 Operator precedence is almost identical to C family. Most binary operator in the same precedence will be evaluate left to right
-1. parentheses `()`
-   1. jsontex support parentheses to force order of operation to evaluate leftmost innermost expression first
-2. unary `-` `+` `!` operator
-3. binary `**` pow operator
-4. Multiplicative `*` `/` `%` operator
-5. Additive `+` `-` operator
-6. Relational `<` `<=` `>` `>=` operator
-7. Equality `==` `!=` operator
-3. Logical `&` AND operator
-3. Logical `^` XOR operator
-3. Logical `|` OR operator
-8. Propagational `&&` operator
-9. Propagational `||` operator
-9. Propagational `??` operator
-10. Logical Ternary ` ? : `
+
+|| | operator | |
+| --- | --- | --- | --- |
+|0. |pipe |` \|> `||
+|1. |parentheses |`(   )`|jsontex also has parentheses precede over most query operation|
+|2. |unary |`-` `+` `!` ||
+|3. |binary pow |`**` ||
+|4. |Multiplicative | `*` `/` `%` ||
+|5. |Additive |`+` `-` ||
+|6. |Relational |`<` `<=` `>` `>=` ||
+|7. |Equality |`==` `!=` ||
+|8. |Logical AND | `&`||
+|9. |Logical XOR |`^` ||
+|10. |Logical OR |`\|` ||
+|11. |Propagational AND  |`&&` ||
+|12. |Propagational OR |`\|\|` ||
+|13. |Propagational NULL |`??` ||
+|14. |Logical Ternary |` ? : `
 
 For compatibility with javascript. jsontex double boolean operator will be used for value propagation.
 - chain of `&&` will return first falsy value, or the last value
@@ -162,7 +165,7 @@ However jsontex falsy value is not exactly the same as javascript
 
 So `0 && {}` will return `{}` while `0 || {}` will return `0`
 
-while single `&` `|` and `^` as exactly boolean operator. Which means any combination of binary input between boolean and other type will result in `null`
+while single `&` `|` and `^` is exactly boolean operator. Which means any combination of binary input between difference type will return `null`
 
 Some operator is polymorphic, which means it could be used for multiple purpose base on type of input on the left value and right value. But not always, any unsupported combination result in `null`. Any operation on `null` is almost always return `null`
 
