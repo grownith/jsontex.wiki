@@ -1,11 +1,9 @@
 jsontex philosophy is that; you want output in json format, so you should be able to write what you want as json expression
 
-##### Table of Contents
 * [jsontex is superset of json](#jsontex-is-superset-of-json)
 * [jsontex is functional](#jsontex-is-functional)
 * [jsontex reuse familiar operator](#jsontex-reuse-familiar-operator)
 * [jsontex query json](#jsontex-query-json)
-
 
 ## jsontex is superset of json
 
@@ -142,9 +140,9 @@ Operator precedence is almost identical to C family. Most binary operator in the
 |8. |Logical AND | `&`||
 |9. |Logical XOR |`^` ||
 |10. |Logical OR |`\|` ||
-|11. |Propagational AND  |`&&` ||
-|12. |Propagational OR |`\|\|` ||
-|13. |Propagational NULL |`??` ||
+|11. |Propagation AND  |`&&` ||
+|12. |Propagation OR |`\|\|` ||
+|13. |Propagation NULL |`??` ||
 |14. |Logical Ternary |` ? : `
 
 For compatibility with javascript. jsontex double boolean operator will be used for value propagation.
