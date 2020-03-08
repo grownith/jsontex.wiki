@@ -90,15 +90,15 @@ Whenever you have json input and try to evaluate it with jsontex expression from
 `{ input } |> { expression }`
 
 ```js
-new JSONTex(expression).Evaluate(input);
+new JSONTEx(expression).Evaluate(input);
 // is expectably the same as
-new JSONTex(input + "|>" + expression).Evaluate(null);
+new JSONTEx(input + "|>" + expression).Evaluate(null);
 ```
 
 Another most important token is always obvious. The `$` that stand for input variable. And whenever you try to evaluate plain jsontex, it would be evaluated as if you input `null`. And `$` will be null
 
 ```js
-new JSONTex("[$,null,true,false,5]").Evaluate();
+new JSONTEx("[$,null,true,false,5]").Evaluate();
 // output : [null,null,true,false,5]
 ```
 
