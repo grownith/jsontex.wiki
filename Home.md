@@ -10,15 +10,19 @@ For this project, we use antlr4 parser generator and g4 grammar specification
 
 # Core feature
 
-1. Basic JSON parser
-   1. By concept, jsontex is superset of json. So jsontex library can be used to parse pure json string on it's own
-1. JSON query and projection
-   1. JSONTEx query and filter large and complicate chunk of json and json-ish data structure
-   1. Can project or aggregate data into another shape of collection
-1. JSON transformation with jsontex
-   1. JSONTEx object can be initialized from expression and return JSON object
-   1. In C# it return dictionary and list of JSON-ish values by default
-      1. Extensible to support custom json-ish library, such as `NewtonSoft.Json`, as extension
+1. JSON parser
+    1. By concept, jsontex is superset of json. So jsontex library can be used to parse pure json string on it's own
+1. Arithmetic and Boolean algebra
+1. JSON query. JSONTEx can query and filter large and complicate chunk of json and json-ish data structure and output 
+   1. Also JSONTEx can be used to project or aggregate data from collection
+
+In C# it can return json primitive or dictionary or list of JSON-ish values by default. And will be extensible to support custom json-ish library, such as `NewtonSoft.Json`, as extension
+
+The most simplest form of JSONTEx API is
+
+```C#
+var result = new JSONTEx("{string expression}").Evaluate(jsonInput);
+```
 
 
 # Core Concept
@@ -61,6 +65,8 @@ jsontex can output every json type, not only object as example obove
 |`false` | `false`|
 |`1 / 7` | `0.14285714285714285`|
 |`"1 / 7"` | `"1 / 7"`|
+|`[]` | `[]` // empty array |
+|`{}` | `{}` // empty object |
 |`["1/2",1/3,"1/5",1/7]` | `["1/2",0.3333333333333333,"1/5",0.14285714285714285]`|
 |`1 / 5 > 1 / 7` | `true`|
 |`"" + 1 / 5` | `"0.2"`|
