@@ -117,7 +117,7 @@ new JSONTEx("[$,null,true,false,5]").Evaluate();
 While pipe is just another binary operator. So we could chain multiple jsontex expression with piping operator freely
 
 ```js
-1 / 5 |> $ * 2 |> $ + 1
+5 / 10 |> $ * 2 |> $ + 1
 // output : 2
 ```
 
@@ -125,7 +125,7 @@ While pipe is just another binary operator. So we could chain multiple jsontex e
 The above example is the same as
 
 ```js
-1 / 5 |> $ * 2
+5 / 10 |> $ * 2
 // output : 1
 1 |> $ + 1
 // output : 2
