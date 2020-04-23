@@ -46,10 +46,13 @@ This below is valid jsontex expresion
 { "fieldName" : 0.14285714 }
 ```
 
-Yes, just a json can be expression. This below is also valid jsontex expresion
+Yes, just a json can be expression
+
+Below is also valid jsontex expresion
 
 ```js
-// valid jsontex, and yes, jsontex include // comment, but will not be output on the result
+// valid jsontex, include this comment, but will not be output on the result
+/* multiline and inline comment is also available with this comment syntax */
 { "fieldName" : 1 / 7 }
 ```
 
@@ -73,7 +76,7 @@ jsontex can output every json type, not only object as example obove
 |`1 / 5 > 1 / 7` | `true`|
 |`"" + 1 / 5` | `"0.2"`|
 
-jsontex use 64bit IEEE-754 as number. Which is compatible number type of both C# (`double`) and javascript which is primary target of jsontex library
+jsontex use 64bit IEEE-754 as number. Which is compatible number type of both C# (`double`) and javascript (`Number`) which is primary target of jsontex library
 
 ## jsontex is functional
 
@@ -81,7 +84,7 @@ jsontex accept one json input into variable `$` and can pipe expressions with `|
 
 > `|>` is placeholder operator as of now. Maybe changed to `|` or more suitable syntax in actual version, still in consideration
 
-By `functional` we means, jsontex will not mutate anything of the input, and all operation will consider input of operation as immutable. This is limitation that we would design any operation base on concept of functional. Any operation in jsontex expression that not a direct children will be ensured independent from each other
+By `functional` we means, jsontex cannot mutate input value, and all operation will consider input of operation as immutable. This is limitation that we would design any operation base on concept of functional. Any operation in jsontex expression that not a direct children will be ensured independent from each other
 
 The most important but almost always invisible operator of jsontex in pipe operator `|>`
 
