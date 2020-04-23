@@ -144,7 +144,7 @@ As the example so far. jsontex main purpose is to evaluate mathematical operatio
 |`*`|`5*6`|`30`|
 |`/`|`8/32`|`0.25`|
 |`%`|`13%5`<br>`122.5%1`|`3`<br>`0.5`|
-|`**`|`2**3`<br>`2**0.5`|`8`<br>`1.4142135623730951`|
+|`^`|`2^3`<br>`2^0.5`|`8`<br>`1.4142135623730951`|
 
 `0 / 0` will be evaluated to `null`
 
@@ -155,7 +155,6 @@ Still in the process of consider support `infinity` for `1 / 0` but could be use
 |`!`|`!false`<br>`!true`|`true`<br>`false`|
 |`&`|`true & false`|`false`|
 |`\|`|`true \| false`|`true`|
-|`^`<br> exclusive or|`true ^ true`<br>`true ^ false`<br>`false ^ false`|`false`<br>`true`<br>`false`|
 |`?:`|`false ? 1 : 0`<br>`true ? 1 : 0`|`0`<br>`1`|
 
 comparison operator for equality (`==` | `!=`) will compare for deep equality
@@ -169,13 +168,12 @@ Operator precedence is almost identical to C family. Most binary operator in the
 |0. |pipe |` \|> `||
 |1. |parentheses |`(   )`|jsontex also has parentheses precede over most query operation|
 |2. |unary |`-` `+` `!` ||
-|3. |binary pow |`**` ||
+|3. |binary pow |`^` ||
 |4. |Multiplicative | `*` `/` `%` ||
 |5. |Additive |`+` `-` ||
 |6. |Relational |`<` `<=` `>` `>=` ||
 |7. |Equality |`==` `!=` ||
 |8. |Logical AND | `&`||
-|9. |Logical XOR |`^` ||
 |10. |Logical OR |`\|` ||
 |11. |Propagation AND  |`&&` ||
 |12. |Propagation OR |`\|\|` ||
@@ -200,7 +198,7 @@ However jsontex falsy value is not exactly the same as javascript
 
 So `0 && {}` will return `{}` while `0 || {}` will return `0`
 
-while single `&` `|` and `^` is exactly boolean operator. Which means any combination of binary input between difference type will return `null`
+while single `&` and `|` is exactly boolean operator. Which means any combination of binary input between difference type will return `null`
 
 Some operator is polymorphic, which means it could be used for multiple purpose base on type of input on the left value and right value. But not always, any unsupported combination result in `null`. Any operation on `null` is almost always return `null`
 
